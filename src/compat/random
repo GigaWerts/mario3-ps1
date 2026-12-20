@@ -1,0 +1,37 @@
+#pragma once
+#include "mini_std.h"
+
+namespace std {
+class default_random_engine {
+    uint32_t s;
+public:
+    default_random_engine(uint32_t seed = 1) : s(seed ? seed : 1u) {}
+    uint32_t operator()() { s = s * 1664525u + 1013904223u; return s; }
+};
+class random_device {
+public:
+    random_device() {}
+    explicit random_device(const string&) {}
+    unsigned operator()() { static unsigned x = 0x12345678u; x = x * 1103515245u + 12345u; return (x >> 16) & 0x7fffu; }
+};
+template<class T> class uniform_real_distribution {
+    T a, b;
+public:
+    uniform_real_distribution(T lo = 0, T hi = 1) : a(lo), b(hi) {}
+    template<class G> T operator()(G& g) {
+        uint32_t r = (uint32_t)g() & 0xFFFFFFu;
+        T f = (T)r / (T)0x1000000u;
+        return a + f * (b - a);
+    }
+};
+template<class T> class uniform_int_distribution {
+    T a, b;
+public:
+    uniform_int_distribution(T lo = 0, T hi = 1) : a(lo), b(hi) {}
+    template<class G> T operator()(G& g) {
+        uint32_t span = (uint32_t)(b - a + 1);
+        if (span == 0) span = 1;
+        return a + (T)((uint32_t)g() % span);
+    }
+};
+}
